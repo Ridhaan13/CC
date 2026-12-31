@@ -75,9 +75,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   ]);
 
   const variants = product.variants.filter((v: any) => v.isActive && v.stock > 0);
-  const sizes = [...new Set(variants.map((v: any) => v.size))].sort();
-  const colors = [...new Set(variants.map((v: any) => v.color))].sort();
-  const patterns = [...new Set(variants.map((v: any) => v.pattern).filter(Boolean))].sort();
+  const sizes = [...new Set(variants.map((v: any) => v.size))].sort() as string[];
+  const colors = [...new Set(variants.map((v: any) => v.color))].sort() as string[];
+  const patterns = [...new Set(variants.map((v: any) => v.pattern).filter(Boolean))].sort() as string[];
   const minPrice = variants.length > 0 ? Math.min(...variants.map((v: any) => v.price)) : 0;
   const maxPrice = variants.length > 0 ? Math.max(...variants.map((v: any) => v.price)) : 0;
 

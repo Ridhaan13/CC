@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
-import { randomUUID } from 'crypto';
+import { put, del } from '@vercel/blob';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -30,21 +28,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File too large. Max size: 5MB' }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'products');
-    await mkdir(uploadDir, { recursive: true });
-
     const ext = file.type.split('/')[1];
-    const filename = `${randomUUID()}.${ext}`;
-    const filepath = join(uploadDir, filename);
+    const filename = `products/${crypto.randomUUID()}.${ext}`;
 
-    await writeFile(filepath, buffer);
+    const blob = await put(filename, file, {
+      access: 'public',
+      addRandomSuffix: false,
+    });
 
-    const url = `/uploads/products/${filename}`;
-
-    return NextResponse.json({ url, filename });
+    return NextResponse.json({ url: blob.url, filename: blob.pathname });
   } catch (error) {
     console.error('Error uploading file:', error);
     return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
@@ -59,21 +51,15 @@ export async function DELETE(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const filename = searchParams.get('filename');
+    const url = searchParams.get('url');
 
-    if (!filename) {
-      return NextResponse.json({ error: 'Filename required' }, { status: 400 });
+    if (!url) {
+      return NextResponse.json({ error: 'URL required' }, { status: 400 });
     }
 
-    const { unlink } = await import('fs/promises');
-    const filepath = join(process.cwd(), 'public', 'uploads', 'products', filename);
+    await del(url);
 
-    try {
-      await unlink(filepath);
-      return NextResponse.json({ success: true });
-    } catch {
-      return NextResponse.json({ error: 'File not found' }, { status: 404 });
-    }
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting file:', error);
     return NextResponse.json({ error: 'Failed to delete file' }, { status: 500 });

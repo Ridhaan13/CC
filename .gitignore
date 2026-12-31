@@ -17,6 +17,8 @@ dist
 # Misc
 .DS_Store
 *.pem
+*.db
+dev.db
 
 # Debug
 npm-debug.log*

@@ -48,22 +48,20 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
           className
         )}
       >
-        {(title || onClose) && (
-          <div className="flex items-center justify-between p-4 border-b border-canvas-border">
-            {title && (
-              <h2 id="modal-title" className="font-display text-lg font-semibold">
-                {title}
-              </h2>
-            )}
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl text-canvas-text hover:text-canvas-accent hover:bg-canvas-border transition-colors"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        <div className="flex items-center justify-between p-4 border-b border-canvas-border">
+          {title && (
+            <h2 id="modal-title" className="font-display text-lg font-semibold">
+              {title}
+            </h2>
+          )}
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl text-canvas-text hover:text-canvas-accent hover:bg-canvas-border transition-colors"
+            aria-label="Close modal"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
         <div className="p-4 md:p-6 max-h-[70vh] overflow-y-auto">
           {children}
         </div>

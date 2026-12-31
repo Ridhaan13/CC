@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
-export default function AdminLoginPage() {
-  const router = useRouter();
+function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/admin/dashboard';
 
@@ -24,7 +23,6 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
-      // Use direct API call since signIn with redirect: false has issues
       const csrfResponse = await fetch('/api/auth/csrf');
       const csrfData = await csrfResponse.json();
 
@@ -40,7 +38,6 @@ export default function AdminLoginPage() {
       });
 
       if (loginResponse.ok || loginResponse.redirected) {
-        // Use full page reload to ensure session is established
         window.location.href = callbackUrl;
       } else {
         setError('Invalid email or password');
@@ -138,5 +135,13 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-canvas-bg flex items-center justify-center p-4">Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

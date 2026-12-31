@@ -9,10 +9,12 @@ import { useWishlist } from '@/hooks/useWishlist';
 
 interface Variant {
   id: string;
+  sku: string;
   size: string;
   color: string;
   pattern: string | null;
   price: number;
+  compareAtPrice: number | null;
   stock: number;
   isActive: boolean;
 }

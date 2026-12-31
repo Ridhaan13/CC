@@ -118,10 +118,10 @@ export async function POST(request: NextRequest) {
     const taxRate = Number(settingsMap.get('taxRate') || '0.18');
     const currency = settingsMap.get('currency') || 'INR';
 
-    const subtotal = orderItems.reduce((sum, item) => sum + item.total, 0);
+    const subtotal = orderItems.reduce((sum: number, item: { total: number }) => sum + item.total, 0);
     const shipping = subtotal >= freeShippingThreshold ? 0 : shippingRate;
     const { tax, total } = calculateTotals(
-      orderItems.map(i => ({ price: i.price, quantity: i.quantity })),
+      orderItems.map((i: { price: number; quantity: number }) => ({ price: i.price, quantity: i.quantity })),
       shipping,
       0,
       taxRate
